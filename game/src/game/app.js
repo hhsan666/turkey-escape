@@ -36,7 +36,7 @@ export function readIntent(input, clicks, world) {
     if (click.x < FIELD.x + FIELD.width && click.y > FIELD.y && click.y < FIELD.y + FIELD.height) {
       intent.throwAt = screenToWorld(world, click.x - FIELD.x, click.y - FIELD.y);
     } else if (click.x > SIDEBAR.x && click.y > 482 && click.y < 566) {
-      const slot = Math.floor((click.x - SIDEBAR.x - 26) / 94);
+      const slot = Math.floor((click.x - SIDEBAR.x - 26) / 92.7);
       if (slot >= 0 && slot < world.session.items.length) {
         world.session.selected = slot;
         intent.use = true;
