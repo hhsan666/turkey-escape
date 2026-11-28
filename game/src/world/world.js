@@ -2,7 +2,7 @@
 // particles, the dinner clock and the stage's result. stepWorld advances it one fixed step from the player's
 // intent; everything random draws on streams seeded from the run, so a seed and an input replay exactly.
 
-import { SCORE, STEP, TURKEY } from '../core/config.js';
+import { DIFFICULTY, SCORE, STEP, TURKEY } from '../core/config.js';
 import { T, tileAtPoint, tileCenter } from '../core/grid.js';
 import { streamFor } from '../core/rng.js';
 import { breakCombo, createCombo, pushCombo, updateCombo } from './combo.js';
@@ -15,6 +15,12 @@ import { objectiveProgress, selectNextItem, updatePickups, updateThrowables, use
 import { createTurkey, respawnTurkey, updateTurkey } from './turkey.js';
 
 export const HIDE_NAMES = { farmyard: 'hay', barn: 'hay', pantry: 'flour sacks', kitchen: 'tablecloth' };
+
+/** How hard the chasers press: the difficulty's multipliers, sharpened once the dinner bell rings. */
+function rageFor(session, enraged) {
+  const d = DIFFICULTY[session.difficulty] ?? DIFFICULTY.normal;
+  return enraged ? { speed: d.speed * 1.14, sight: d.sight * 1.15, throwGap: d.throwGap * 0.75 } : { speed: d.speed, sight: d.sight, throwGap: d.throwGap };
+}
 
 export function createWorld(stage, session) {
   const grid = buildGrid(stage);
@@ -44,7 +50,7 @@ export function createWorld(stage, session) {
     noises: [],
     events: [],
     combo: createCombo(),
-    rage: { speed: 1, sight: 1, throwGap: 1 },
+    rage: rageFor(session, false),
     enraged: false,
     exitOpen: false,
     turkeyActive: true,
@@ -221,7 +227,7 @@ export function stepWorld(world, intent) {
     world.clock = Math.max(0, world.clock - dt);
     if (world.clock <= 0) {
       world.enraged = true;
-      world.rage = { speed: 1.14, sight: 1.15, throwGap: 0.75 };
+      world.rage = rageFor(session, true);
       world.events.push({ type: 'enraged' });
       for (const ch of world.chasers) {
         ch.line = world.rng.pick((ch.kind === 'cook' ? HATTIE_LINES : CLEM_LINES).enraged);
@@ -258,8 +264,6 @@ export function stepWorld(world, intent) {
   if (world.events.some((e) => e.type === 'spotted')) {
     world.flash = Math.max(world.flash, 0.3);
     world.flashTone = 'warn';
-    world.popups = world.popups.filter((q) => !q.big);
-    world.popups.push({ text: 'SPOTTED!', x: world.turkey.x, y: world.turkey.y - 96, t: 0, life: 1.1, big: true, tone: 'bad' });
   }
   updateOvens(world, dt);
   updateRacks(world, dt);

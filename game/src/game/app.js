@@ -8,7 +8,7 @@ import { useItem } from '../world/pickups.js';
 import { bankEscape, bankStageClear, createSession, mergeTotals, rankFor } from './session.js';
 import { newBadges } from './badges.js';
 import { loadRecord, saveRecord } from './storage.js';
-import { FIELD, SIDEBAR, VIEW } from '../core/config.js';
+import { DIFFICULTY_ORDER, FIELD, SIDEBAR, VIEW } from '../core/config.js';
 import { createStageView, drawPlayFrame } from '../render/frame.js';
 import { drawEnd, drawHowTo, drawPause, drawStageClear, drawStageIntro, drawTitle } from '../render/screens.js';
 import { INK, PAL, ellipse } from '../render/art.js';
@@ -57,9 +57,17 @@ export function createApp({ makeCanvas, sound, baseSeed, record = loadRecord(), 
     if (persist) saveRecord(app.record);
   };
 
-  app.startRun = (seed = app.baseSeed + app.runIndex) => {
+  app.difficulty = DIFFICULTY_ORDER.includes(record.difficulty) ? record.difficulty : 'normal';
+  app.cycleDifficulty = (step) => {
+    const i = DIFFICULTY_ORDER.indexOf(app.difficulty);
+    app.difficulty = DIFFICULTY_ORDER[(i + step + DIFFICULTY_ORDER.length) % DIFFICULTY_ORDER.length];
+    app.record.difficulty = app.difficulty;
+    save();
+  };
+
+  app.startRun = (seed = app.baseSeed + app.runIndex, difficulty = app.difficulty) => {
     app.runIndex += 1;
-    app.session = createSession(seed);
+    app.session = createSession(seed, difficulty);
     app.record.runs += 1;
     save();
     app.beginStage(0);
@@ -107,6 +115,16 @@ export function createApp({ makeCanvas, sound, baseSeed, record = loadRecord(), 
     switch (app.screen) {
       case SCREEN.TITLE:
         sound.setMood('menu');
+        if (input.wasPressed('ArrowLeft', 'KeyA') || clicks.some((c) => c.y > 370 && c.y < 414 && c.x > 466 && c.x < 514)) {
+          app.cycleDifficulty(-1);
+          sound.play('select');
+          break;
+        }
+        if (input.wasPressed('ArrowRight', 'KeyD') || clicks.some((c) => c.y > 370 && c.y < 414 && c.x > 766 && c.x < 814)) {
+          app.cycleDifficulty(1);
+          sound.play('select');
+          break;
+        }
         if (confirm) {
           sound.unlock();
           sound.play('select');
@@ -166,10 +184,10 @@ export function createApp({ makeCanvas, sound, baseSeed, record = loadRecord(), 
     const t = app.t;
     switch (app.screen) {
       case SCREEN.TITLE:
-        drawTitle(ctx, t, { best: app.record.best, badges: app.record.badges.length, escapes: app.record.escapes });
+        drawTitle(ctx, t, { best: app.record.best, badges: app.record.badges.length, escapes: app.record.escapes, difficulty: app.difficulty });
         break;
       case SCREEN.HOWTO:
-        drawTitle(ctx, t, { best: app.record.best, badges: app.record.badges.length, escapes: app.record.escapes });
+        drawTitle(ctx, t, { best: app.record.best, badges: app.record.badges.length, escapes: app.record.escapes, difficulty: app.difficulty });
         drawHowTo(ctx, t);
         break;
       case SCREEN.INTRO:

@@ -107,6 +107,22 @@ export function drawIntentTag(ctx, world, ch, lift = 0) {
   }
 }
 
+/** The moment a chaser spots Tom: a red alarm stamp, SPOTTED!, bursting over the chaser's tag. */
+export function drawSpottedAlarm(ctx, ch, lift = 0) {
+  if (!ch.alarmT || ch.alarmT <= 0) return;
+  const k = 1 - ch.alarmT / 1.2;
+  const pop = Math.min(1, k * 8);
+  const side = ch.x > 760 ? -1 : 1;
+  const y = ch.y - (ch.kind === 'cook' ? 64 : 88) - lift;
+  ctx.save();
+  ctx.translate(ch.x + side * 92, y);
+  ctx.rotate(side * 0.12);
+  ctx.scale(0.6 + 0.4 * pop, 0.6 + 0.4 * pop);
+  ctx.globalAlpha = ch.alarmT < 0.25 ? ch.alarmT / 0.25 : 1;
+  text(ctx, 'SPOTTED!', 0, 0, { size: 30, weight: 900, face: 'display', color: PAL.alert, align: 'center', baseline: 'middle', stroke: PAL.cream, sw: 8 });
+  ctx.restore();
+}
+
 /** A comic speech bubble above (x, y) with its tail pointing down at the speaker. */
 export function drawSpeech(ctx, x, y, line, opts = {}) {
   const { size = 16, color = INK, fill = '#ffffff', shout = false } = opts;

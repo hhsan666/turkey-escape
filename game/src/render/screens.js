@@ -2,7 +2,7 @@
 // holds), the how-to-play card, each stage's intro card, the stage-clear tally, the pause card, and the two
 // endings, ESCAPED down the open road or CAUGHT on the platter, each with the score, rank, stars and badges.
 
-import { VIEW } from '../core/config.js';
+import { DIFFICULTY, DIFFICULTY_ORDER, VIEW } from '../core/config.js';
 import { BADGES } from '../game/badges.js';
 import { POWERUP_COUNT } from '../world/pickups.js';
 import { OBJECTIVE_COUNT, STAGES } from '../world/stages.js';
@@ -170,6 +170,7 @@ export function drawTitle(ctx, t, info) {
   if (blink) text(ctx, 'PRESS ENTER OR CLICK TO START', W / 2, 296, { size: 30, weight: 900, face: 'display', color: PAL.gold, align: 'center', stroke: INK, sw: 8, shadow: 4 });
   text(ctx, 'H  how to play   ·   M  sound on/off', W / 2, 328, { size: 17, weight: 900, color: PAL.cream, align: 'center', stroke: INK, sw: 5 });
   text(ctx, `BEST ${fmt(info.best)}   ·   BADGES ${info.badges}/${BADGES.length}   ·   ESCAPES ${info.escapes}`, W / 2, 356, { size: 16, weight: 900, color: PAL.parchment, align: 'center', stroke: INK, sw: 5 });
+  drawDifficultyPicker(ctx, info.difficulty ?? 'normal');
   // the chase: an oven belching flame, Clem with the carving knife raised, Tom bolting with a knife whizzing past
   drawRangeProp(ctx, 1070, 560, 1.5, t);
   drawFarmer(ctx, 905, 690, 3.3, { face: -1, pose: 'aim', angry: true, t, walk: t * 4 });
@@ -183,10 +184,10 @@ export function drawTitle(ctx, t, info) {
   ctx.lineTo(770, 522);
   ctx.stroke();
   drawCarvingKnife(ctx, 610, 500, Math.PI + 0.05, 2.4);
-  speechBig(ctx, 1110, 372, 'HERE, TURKEY TURKEY!', 'right');
+  speechBig(ctx, 918, 336, 'HERE, TURKEY TURKEY!', 'left');
   speechBig(ctx, 250, 430, 'NOT TODAY, CLEM!', 'left');
   // what's inside
-  const facts = [`${STAGES.length} STAGES`, `${OBJECTIVE_COUNT} OBJECTIVES`, `${POWERUP_COUNT} POWER-UPS`, `${BADGES.length} BADGES`, '2 CHASERS'];
+  const facts = [`${STAGES.length} STAGES`, `${OBJECTIVE_COUNT} OBJECTIVES`, `${POWERUP_COUNT} POWER-UPS`, `${BADGES.length} BADGES`, '2 CHASERS', `${DIFFICULTY_ORDER.length} DIFFICULTIES`];
   const widths = facts.map((f) => f.length * 12 + 30);
   let fx = W / 2 - (widths.reduce((a, b) => a + b, 0) + 18 * (facts.length - 1)) / 2;
   facts.forEach((f, i) => {
@@ -197,6 +198,26 @@ export function drawTitle(ctx, t, info) {
   });
   text(ctx, 'Haskins Farm · Thanksgiving Day', W - 18, 30, { size: 15, weight: 800, color: PAL.cream, align: 'right', stroke: INK, sw: 4 });
   drawControlsBar(ctx);
+}
+
+/** The difficulty picker under the title: arrows either side of the chosen way to play (left/right or click). */
+function drawDifficultyPicker(ctx, key) {
+  const d = DIFFICULTY[key];
+  const y = 392;
+  for (const [x, dir] of [[490, -1], [790, 1]]) {
+    ellipse(ctx, x, y, 18, 18);
+    inked(ctx, PAL.cranberry, 3);
+    ctx.beginPath();
+    ctx.moveTo(x + dir * 7, y);
+    ctx.lineTo(x - dir * 5, y - 8);
+    ctx.lineTo(x - dir * 5, y + 8);
+    ctx.closePath();
+    inked(ctx, PAL.cream, 0);
+  }
+  roundRect(ctx, 520, y - 21, 240, 42, 12);
+  inked(ctx, 'rgba(42, 23, 13, 0.82)', 3);
+  text(ctx, d.label, W / 2, y - 3, { size: 20, weight: 900, face: 'display', color: key === 'hard' ? PAL.alert : key === 'easy' ? PAL.calm : PAL.gold, align: 'center', baseline: 'middle' });
+  text(ctx, d.blurb, W / 2, y + 13, { size: 11, weight: 800, color: PAL.parchment, align: 'center', baseline: 'middle' });
 }
 
 function speechBig(ctx, x, y, line, side) {
@@ -350,6 +371,7 @@ export function drawEnd(ctx, session, info, t) {
   text(ctx, info.rank.title.toUpperCase(), cx + cw / 2, cy + 196, { size: 25, weight: 900, face: 'display', color: PAL.pumpkinDark, align: 'center', maxWidth: cw - 30 });
   const tot = session.totals;
   const rows = [
+    ['Difficulty', DIFFICULTY[session.difficulty]?.label ?? 'FARM FRESH'],
     ['Stages cleared', `${session.stageResults.length}/${STAGES.length}`],
     ['Near misses', tot.nearMisses],
     ['Knives hopped', tot.hopKnives],
@@ -358,7 +380,7 @@ export function drawEnd(ctx, session, info, t) {
     ['Time on the run', `${Math.floor(tot.time / 60)}m ${String(Math.floor(tot.time % 60)).padStart(2, '0')}s`],
   ];
   rows.forEach(([label, value], i) => {
-    const y = cy + 236 + i * 30;
+    const y = cy + 232 + i * 29;
     text(ctx, label, cx + 30, y, { size: 18, weight: 700, color: '#5a3a1a' });
     text(ctx, String(value), cx + cw - 30, y, { size: 19, weight: 900, color: INK, align: 'right' });
   });

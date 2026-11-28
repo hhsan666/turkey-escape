@@ -2,7 +2,7 @@
 // the side panel (Farmer Clem's portrait and what he is doing, the alert meter, the objective checklist, the three
 // item slots, the combo and run stats) and the controls bar along the bottom edge.
 
-import { COMBO, FIELD, SIDEBAR, TURKEY, VIEW } from '../core/config.js';
+import { COMBO, DIFFICULTY, FIELD, SIDEBAR, TURKEY, VIEW } from '../core/config.js';
 import { isHunting } from '../world/farmer.js';
 import { chaserIntent } from '../world/farmer.js';
 import { POWERUPS } from '../world/pickups.js';
@@ -55,7 +55,7 @@ export function drawTopBar(ctx, world, t) {
   text(ctx, combo.mult > 1 ? 'HOT STREAK!' : 'chain near misses', cx + 34, 42, { size: 13, weight: 800, color: combo.mult > 1 ? PAL.gold : PAL.parchmentDark });
   // stage and clock
   const stage = world.stage;
-  text(ctx, `STAGE ${stage.number}/${STAGES.length}`, 600, 22, { size: 12, weight: 900, color: PAL.parchmentDark });
+  text(ctx, `STAGE ${stage.number}/${STAGES.length}  ·  ${(DIFFICULTY[session.difficulty] ?? DIFFICULTY.normal).label}`, 600, 22, { size: 12, weight: 900, color: PAL.parchmentDark });
   text(ctx, stage.name.toUpperCase(), 600, 48, { size: 24, weight: 900, face: 'display', color: PAL.cream, stroke: INK, sw: 5 });
   const clockX = 1000;
   ellipse(ctx, clockX, 28, 17, 17);

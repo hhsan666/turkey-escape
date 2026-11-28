@@ -78,3 +78,12 @@ export const SCORE = {
 };
 
 export const COMBO = { max: 5, hold: 4.2, decayStep: 2.2, cornStreak: 8, cornWindow: 1.6 };
+
+/** The three ways to play: lives, and how fast, sharp-eyed and knife-happy the chasers are (Farm Fresh is the
+ *  tuning the stages were built around). */
+export const DIFFICULTY = {
+  easy: { key: 'easy', label: 'FREE RANGE', blurb: '5 lives, slower farmers', lives: 5, speed: 0.9, sight: 0.85, throwGap: 1.3 },
+  normal: { key: 'normal', label: 'FARM FRESH', blurb: '3 lives, the real deal', lives: 3, speed: 1, sight: 1, throwGap: 1 },
+  hard: { key: 'hard', label: 'BUTTERBALL', blurb: '2 lives, sharper farmers', lives: 2, speed: 1.08, sight: 1.15, throwGap: 0.8 },
+};
+export const DIFFICULTY_ORDER = ['easy', 'normal', 'hard'];

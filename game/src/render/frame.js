@@ -9,7 +9,7 @@ import { drawChaser, drawTurkey } from './characters.js';
 import { drawFlames, drawFlash, drawKnives, drawParticles, drawPopups } from './effects.js';
 import { drawControlsBar, drawSidebar, drawTopBar } from './hud.js';
 import { drawDecoy, drawGoal, drawKernel, drawPowerup, drawSlick } from './items.js';
-import { drawAimLine, drawChaserSpeech, drawIntentRoute, drawIntentTag, drawTurkeyTags, drawVisionCone, labelLifts } from './overlays.js';
+import { drawAimLine, drawChaserSpeech, drawIntentRoute, drawIntentTag, drawSpottedAlarm, drawTurkeyTags, drawVisionCone, labelLifts } from './overlays.js';
 import { paintBackdrop, drawTallRow } from './scene.js';
 
 const ACTOR_SCALE = 1.3;
@@ -80,6 +80,7 @@ export function drawPlayFrame(ctx, view, world, t) {
   const lifts = labelLifts(world.chasers);
   world.chasers.forEach((ch, i) => drawIntentTag(ctx, world, ch, lifts[i]));
   world.chasers.forEach((ch, i) => drawChaserSpeech(ctx, ch, lifts[i]));
+  world.chasers.forEach((ch, i) => drawSpottedAlarm(ctx, ch, lifts[i]));
   drawTurkeyTags(ctx, world);
   drawPopups(ctx, world);
   ctx.restore();

@@ -8,12 +8,12 @@ export function loadRecord() {
     const raw = globalThis.localStorage?.getItem(KEY);
     if (raw) {
       const data = JSON.parse(raw);
-      return { best: Number(data.best) || 0, badges: Array.isArray(data.badges) ? data.badges.filter((b) => typeof b === 'string') : [], runs: Number(data.runs) || 0, escapes: Number(data.escapes) || 0 };
+      return { best: Number(data.best) || 0, badges: Array.isArray(data.badges) ? data.badges.filter((b) => typeof b === 'string') : [], runs: Number(data.runs) || 0, escapes: Number(data.escapes) || 0, difficulty: typeof data.difficulty === 'string' ? data.difficulty : 'normal' };
     }
   } catch {
     /* no storage: start fresh */
   }
-  return { best: 0, badges: [], runs: 0, escapes: 0 };
+  return { best: 0, badges: [], runs: 0, escapes: 0, difficulty: 'normal' };
 }
 
 export function saveRecord(record) {

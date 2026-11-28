@@ -120,6 +120,7 @@ function startChase(ch, world) {
   ch.suspicion = 1;
   ch.lostT = 0;
   if (wasCalm) {
+    ch.alarmT = 1.2;
     say(ch, world, 'spotted', true);
     world.events.push({ type: 'spotted', who: ch.kind });
     world.stats.spotted += 1;
@@ -294,6 +295,7 @@ function flush(ch, world) {
 /** One step of a chaser. */
 export function updateChaser(ch, world, dt) {
   ch.stateT += dt;
+  ch.alarmT = Math.max(0, (ch.alarmT ?? 0) - dt);
   ch.lineT = Math.max(0, ch.lineT - dt);
   ch.lineCd = Math.max(0, ch.lineCd - dt);
   ch.throwCd -= dt * (1 / world.rage.throwGap);

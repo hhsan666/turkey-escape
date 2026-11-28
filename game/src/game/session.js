@@ -1,15 +1,16 @@
 // One run from the farmyard to the front door: lives, score, the item slots carried between stages, totals for
 // the badges, and the tally at each stage clear and at the end (escaped or caught), with a rank and stars.
 
-import { SCORE, TURKEY } from '../core/config.js';
+import { DIFFICULTY, SCORE, TURKEY } from '../core/config.js';
 import { STAGES } from '../world/stages.js';
 
-export function createSession(seed) {
+export function createSession(seed, difficulty = 'normal') {
   return {
     seed,
+    difficulty: DIFFICULTY[difficulty] ? difficulty : 'normal',
     stageIndex: 0,
     attempt: 0,
-    lives: TURKEY.startLives,
+    lives: DIFFICULTY[difficulty]?.lives ?? TURKEY.startLives,
     livesLost: 0,
     score: 0,
     items: [],
