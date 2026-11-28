@@ -109,7 +109,7 @@ export function drawIntentTag(ctx, world, ch, lift = 0) {
 
 /** A comic speech bubble above (x, y) with its tail pointing down at the speaker. */
 export function drawSpeech(ctx, x, y, line, opts = {}) {
-  const { size = 15, color = INK, fill = '#ffffff', shout = false } = opts;
+  const { size = 16, color = INK, fill = '#ffffff', shout = false } = opts;
   const w = Math.min(300, textWidth(ctx, line, size, 800) + 22);
   const h = size + 16;
   const bx = Math.max(6, Math.min(954 - w, x - w / 2));
@@ -156,5 +156,5 @@ export function drawTurkeyTags(ctx, world) {
     inked(ctx, PAL.blue, 2);
     text(ctx, label, t.x, t.y - 52.5, { size: 12, weight: 900, color: INK, align: 'center', baseline: 'middle' });
   }
-  if (world.tomLine && world.tomLineT > 0) drawSpeech(ctx, t.x, t.y - 74 - t.height, world.tomLine, { size: 13, fill: '#fff7d6' });
+  if (world.tomLine && world.tomLineT > 0) drawSpeech(ctx, t.x, t.y - 74 - t.height, world.tomLine, { size: 15, fill: '#fff7d6' });
 }

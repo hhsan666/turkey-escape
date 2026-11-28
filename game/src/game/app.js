@@ -2,16 +2,16 @@
 // the stage-clear tally and the ending (escaped or caught), with the controls mapped to the turkey's intent, the
 // music following Clem's mood, and the best score and badges kept in the browser.
 
+import { STAGES } from '../world/stages.js';
+import { createWorld, screenToWorld, stepWorld, threatLevel } from '../world/world.js';
+import { useItem } from '../world/pickups.js';
+import { bankEscape, bankStageClear, createSession, mergeTotals, rankFor } from './session.js';
+import { newBadges } from './badges.js';
+import { loadRecord, saveRecord } from './storage.js';
 import { FIELD, SIDEBAR, VIEW } from '../core/config.js';
-import { INK, PAL, ellipse } from '../render/art.js';
 import { createStageView, drawPlayFrame } from '../render/frame.js';
 import { drawEnd, drawHowTo, drawPause, drawStageClear, drawStageIntro, drawTitle } from '../render/screens.js';
-import { useItem } from '../world/pickups.js';
-import { STAGES } from '../world/stages.js';
-import { createWorld, stepWorld, threatLevel } from '../world/world.js';
-import { newBadges } from './badges.js';
-import { bankEscape, bankStageClear, createSession, mergeTotals, rankFor } from './session.js';
-import { loadRecord, saveRecord } from './storage.js';
+import { INK, PAL, ellipse } from '../render/art.js';
 
 export const SCREEN = { TITLE: 'title', HOWTO: 'howto', INTRO: 'intro', PLAY: 'play', PAUSE: 'pause', CLEAR: 'clear', END: 'end' };
 
@@ -34,7 +34,7 @@ export function readIntent(input, clicks, world) {
   };
   for (const click of clicks) {
     if (click.x < FIELD.x + FIELD.width && click.y > FIELD.y && click.y < FIELD.y + FIELD.height) {
-      intent.throwAt = { x: click.x - FIELD.x, y: click.y - FIELD.y };
+      intent.throwAt = screenToWorld(world, click.x - FIELD.x, click.y - FIELD.y);
     } else if (click.x > SIDEBAR.x && click.y > 482 && click.y < 566) {
       const slot = Math.floor((click.x - SIDEBAR.x - 26) / 94);
       if (slot >= 0 && slot < world.session.items.length) {

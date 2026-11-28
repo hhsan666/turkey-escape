@@ -11,7 +11,7 @@ import { createAutopilot, autopilotIntent } from './game/autopilot.js';
 import { SCREEN } from './game/app.js';
 import { CHASER, isHunting } from './world/farmer.js';
 import { STAGES } from './world/stages.js';
-import { stepWorld } from './world/world.js';
+import { snapCamera, stepWorld } from './world/world.js';
 
 /** How lively a moment is, for the scene being staged. */
 export function dramaScore(world, scene) {
@@ -23,6 +23,11 @@ export function dramaScore(world, scene) {
   const central = t.x > 150 && t.x < 810 && t.y > 150 && t.y < 600;
   if (central) score += 3;
   if (world.popups.some((p) => p.big && p.y < 110)) score -= 3;
+  // Tom must read clearly: no big popup or chaser printed over him
+  const covered = world.popups.some((p) => p.big && Math.abs(p.x - t.x) < p.text.length * 9 + 20 && p.y - p.t * 30 > t.y - t.height - 90 && p.y - p.t * 30 < t.y + 10);
+  if (covered) score -= 6;
+  if (world.chasers.some((ch) => Math.abs(ch.x - t.x) < 40 && t.y < ch.y && t.y > ch.y - 120)) score -= 4;
+  if (t.x > 840) score -= 2;
   if (scene === 'cover') {
     if (dClem > 140 && dClem < 300) score += 3;
     else if (dClem < 95) score -= 3;
@@ -35,6 +40,9 @@ export function dramaScore(world, scene) {
     else if (world.knives.some((k) => !k.stuck && Math.hypot(k.x - t.x, k.y - t.y) < 150)) score += 1.5;
     const blasting = world.ovens.filter((o) => o.phase === 'blast' && o.t > 0.25 && o.t < 0.9);
     if (blasting.length > 0) score += 4;
+    const halfW = (world.grid.cols * 16) / 1.28;
+    const halfH = (world.grid.rows * 16) / 1.28;
+    if (blasting.some((o) => Math.abs(o.x - world.camera.x) < halfW - 40 && o.y - 40 > world.camera.y - halfH && o.y < world.camera.y + halfH)) score += 3;
     if (blasting.some((o) => Math.hypot(o.x - t.x, o.y - t.y) < 330)) score += 2;
     if (world.ovens.every((o) => o.off)) score -= 6;
     if (world.combo.mult >= 3) score += 2 + world.combo.mult * 0.3;
@@ -44,12 +52,19 @@ export function dramaScore(world, scene) {
     if (t.hidden) score -= 4;
     if (world.chasers.length > 1 && isHunting(world.chasers[1])) score += 1;
   } else if (scene === 'hide') {
-    if (t.hidden && t.inHide) score += 4;
-    if (clem.state === CHASER.SEARCH || clem.state === CHASER.SUSPICIOUS) score += 3;
-    if (dClem > 55 && dClem < 150) score += 3;
-    if (clem.lineT > 0.5) score += 1.5;
-    if (world.popups.some((p) => p.big)) score += 0.5;
-    if (world.ovens.some((o) => o.phase === 'blast')) score += 1;
+    if (t.hidden && t.inHide) score += 5;
+    else score -= 6;
+    if (clem.state === CHASER.SEARCH) score += 4;
+    else if (clem.state === CHASER.SUSPICIOUS || clem.state === CHASER.CHASE) score += 1;
+    if (dClem > 60 && dClem < 150) score += 3;
+    if (clem.lineT > 0.5) score += 2;
+    if (world.popups.some((p) => p.big && p.text === 'SO CLOSE!' && p.t < 0.8)) score += 3;
+    if (world.popups.some((p) => p.big && Math.abs(p.x - clem.x) < p.text.length * 9 + 20 && p.y > clem.y - 150 && p.y < clem.y)) score -= 4;
+    const halfW = (world.grid.cols * 16) / 1.28;
+    const halfH = (world.grid.rows * 16) / 1.28;
+    if (world.ovens.some((o) => o.phase === 'blast' && o.t > 0.2 && Math.abs(o.x - world.camera.x) < halfW - 40 && o.y - 40 > world.camera.y - halfH)) score += 4;
+    if (world.session.lives >= 2) score += 1;
+    if (world.session.score > 0) score += 1;
   }
   return score;
 }
@@ -94,34 +109,36 @@ export function findMoment(app, seed, stageIndex, scene, options = {}) {
 }
 
 /**
- * The cover's set-up: a real run played to the kitchen, then Tom and Clem placed for the chase across the floor
- * (Tom heading for the far oven's dial, Clem on his tail with a knife ready, Granny Hattie by the table); from
- * there the game's own rules play it out and the liveliest step is kept.
+ * A staged moment: a real run played to the stage, then Tom and the chasers placed for the scene (Tom heading for
+ * a target, or holding still in cover; Clem on his trail), and from there the game's own rules play it out and
+ * the liveliest step by dramaScore is kept (or the step `stopAt`, to draw it).
  */
-export function stageCoverChase(app, spec) {
-  playTo(app, spec.seed, 3, 0, {});
+export function stageMoment(app, spec) {
+  playTo(app, spec.seed, spec.stage ?? 3, Math.round((spec.warmup ?? 0) / STEP), {});
   const w = app.world;
+  w.knives = [];
   const [tx, ty, cx, cy, gx, gy] = spec.place;
   Object.assign(w.turkey, { x: tx, y: ty });
   const clem = w.chasers[0];
-  Object.assign(clem, { x: cx, y: cy, state: CHASER.CHASE, stateT: 0, suspicion: 1, lastSeen: { x: tx, y: ty }, throwCd: spec.throwIn ?? 0.4, facing: Math.atan2(ty - cy, tx - cx) });
-  if (w.chasers[1]) Object.assign(w.chasers[1], { x: gx, y: gy });
+  const lead = spec.lastSeen ?? [tx, ty];
+  Object.assign(clem, { x: cx, y: cy, state: CHASER.CHASE, stateT: 0, suspicion: 1, lastSeen: { x: lead[0], y: lead[1] }, throwCd: spec.throwIn ?? 0.4, facing: Math.atan2(ty - cy, tx - cx) });
+  if (w.chasers[1] && gx !== undefined) Object.assign(w.chasers[1], { x: gx, y: gy });
   w.stats.spotted = Math.max(w.stats.spotted, 1);
   for (const oven of w.ovens) {
     oven.phase = 'idle';
     oven.t = 0;
   }
-  if (spec.ovenIdle) spec.ovenIdle.forEach((v, i) => (w.ovens[i].idleTime = v));
-  const target = { x: spec.target[0], y: spec.target[1] };
-  const ap = createAutopilot({ target, noDash: true });
-  const steps = [];
+  if (spec.ovenIdle) spec.ovenIdle.forEach((v, i) => w.ovens[i] && (w.ovens[i].idleTime = v));
+  snapCamera(w);
+  const ap = spec.hold ? null : createAutopilot({ target: { x: spec.target[0], y: spec.target[1] }, noDash: true });
+  const still = { moveX: 0, moveY: 0, hop: false, dash: false, use: false, swap: false, throwAt: null };
   let best = -Infinity;
   let bestStep = 0;
   const last = spec.stopAt ?? Math.round((spec.window ?? 4) / STEP);
   for (let i = 1; i <= last && !w.result; i += 1) {
-    stepWorld(w, autopilotIntent(ap, w));
-    const score = dramaScore(w, 'cover');
-    steps.push(score);
+    stepWorld(w, ap ? autopilotIntent(ap, w) : still);
+    let score = dramaScore(w, spec.scene ?? 'cover');
+    if (spec.needCombo && w.combo.mult < spec.needCombo) score -= 5;
     if (score > best) {
       best = score;
       bestStep = i;
@@ -132,8 +149,8 @@ export function stageCoverChase(app, spec) {
 }
 
 export const SHOTS = {
-  cover: { mode: 'chase', seed: 24, place: [560, 430, 300, 560, 220, 300], target: [784, 420], throwIn: 0.2, ovenIdle: [0.6, 1.4], stopAt: 165 },
-  hide: { stage: 1, seed: 38, step: 1014, options: { hideWhenChased: true } },
+  cover: { mode: 'stage', scene: 'cover', stage: 3, seed: 24, place: [496, 112, 720, 112, 848, 304], target: [140, 300], throwIn: 0.6, ovenIdle: [0.2, 1.2], stopAt: 147, needCombo: 3 },
+  hide: { mode: 'stage', scene: 'hide', stage: 0, seed: 3, hold: true, warmup: 10, place: [704, 304, 900, 233], lastSeen: [740, 327], ovenIdle: [1.42], throwIn: 9, stopAt: 153 },
   end: { seed: 28 },
 };
 
@@ -159,9 +176,9 @@ export function stageShot(name, app, seed, overrides = {}) {
     return;
   }
   const spec = { ...(SHOTS[name] ?? SHOTS.cover), ...overrides };
-  if (spec.mode === 'chase') {
+  if (spec.mode === 'stage') {
     if (overrides.step) spec.stopAt = overrides.step;
-    stageCoverChase(app, spec);
+    stageMoment(app, spec);
     return;
   }
   const useSeed = spec.seed ?? seed;

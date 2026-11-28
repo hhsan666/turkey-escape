@@ -3,6 +3,7 @@
 // screen flash when Tom is hit or caught.
 
 import { flameRect } from '../world/hazards.js';
+import { CAMERA_ZOOM } from '../world/world.js';
 import { LEAF_COLORS } from '../world/particles.js';
 import { drawCarvingKnife, drawStar } from './characters.js';
 import { INK, PAL, ellipse, inked, text } from './art.js';
@@ -150,6 +151,7 @@ const TONES = {
 
 /** Popups float up and fade: big ones (combo pushes, hits) with the multiplier stamped beside them. */
 export function drawPopups(ctx, world) {
+  const top = world.camera.y - (world.grid.rows * 16) / CAMERA_ZOOM + 46;
   for (const p of world.popups) {
     const k = p.t / p.life;
     const rise = k * (p.big ? 30 : 22);
@@ -159,7 +161,7 @@ export function drawPopups(ctx, world) {
     ctx.globalAlpha = a;
     if (p.big) {
       const size = 30 * (0.6 + 0.4 * pop);
-      const y = Math.max(52, p.y - rise);
+      const y = Math.max(top, p.y - rise);
       text(ctx, p.text, p.x, y, { size, weight: 900, face: 'display', color: tone.fill, align: 'center', stroke: INK, sw: 7 });
       if (p.mult && p.mult > 1) {
         ctx.save();
@@ -170,7 +172,7 @@ export function drawPopups(ctx, world) {
       }
       if (p.sub) text(ctx, p.sub, p.x, y + 20, { size: 17, weight: 900, color: tone.sub, align: 'center', stroke: INK, sw: 5 });
     } else {
-      text(ctx, p.text, p.x, Math.max(20, p.y - rise), { size: 15, weight: 900, color: tone.fill, align: 'center', stroke: INK, sw: 4 });
+      text(ctx, p.text, p.x, Math.max(top - 20, p.y - rise), { size: 15, weight: 900, color: tone.fill, align: 'center', stroke: INK, sw: 4 });
     }
   }
   ctx.globalAlpha = 1;

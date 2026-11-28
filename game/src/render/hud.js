@@ -7,7 +7,7 @@ import { isHunting } from '../world/farmer.js';
 import { chaserIntent } from '../world/farmer.js';
 import { POWERUPS } from '../world/pickups.js';
 import { STAGES } from '../world/stages.js';
-import { HIDE_NAMES, alertValue } from '../world/world.js';
+import { CAMERA_ZOOM, HIDE_NAMES, alertValue } from '../world/world.js';
 import { INK, PAL, ellipse, inked, keyCap, paperPanel, roundRect, text, woodPanel } from './art.js';
 import { drawFarmer, drawGranny, drawTurkey } from './characters.js';
 import { drawPowerupIcon } from './items.js';
@@ -91,7 +91,7 @@ export function drawSidebar(ctx, world, t) {
   drawAlertMeter(ctx, world, px, 222, pw, 58);
   drawObjectives(ctx, world, px, 288, pw, 152);
   drawItems(ctx, world, px, 448, pw, 128);
-  drawRunCard(ctx, world, px, 584, pw, 168);
+  drawMapCard(ctx, world, px, 584, pw, 168);
 }
 
 function drawFarmerCard(ctx, world, x, y, w, h, t) {
@@ -203,26 +203,64 @@ function drawItems(ctx, world, x, y, w, h) {
   }
 }
 
-function drawRunCard(ctx, world, x, y, w, h) {
+/** The farm map: the whole stage in miniature (walls, cover, mud, the exit), Tom, the chasers and their gaze,
+ *  what is left to collect, and the part of the stage the camera shows; beside it the run's counters. */
+function drawMapCard(ctx, world, x, y, w, h) {
   paperPanel(ctx, x, y, w, h);
-  const s = world.stats;
+  text(ctx, 'FARM MAP', x + 14, y + 24, { size: 14, weight: 900, face: 'display', color: PAL.cranberry });
+  const grid = world.grid;
+  const s = 5.4;
+  const mx = x + 12;
+  const my = y + 34;
+  const colors = { 0: '#e9d7ad', 1: '#d9bf8a', 2: '#5a3418', 3: '#9b6a3a', 4: '#f2c94c', 5: '#8a5a2e', 6: world.exitOpen ? '#ffd24a' : '#b3263a', 7: '#2f2f36' };
+  for (let r = 0; r < grid.rows; r += 1) {
+    for (let c = 0; c < grid.cols; c += 1) {
+      ctx.fillStyle = colors[grid.tiles[r * grid.cols + c]];
+      ctx.fillRect(mx + c * s, my + r * s, s + 0.4, s + 0.4);
+    }
+  }
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(mx, my, grid.cols * s, grid.rows * s);
+  const k = s / 32;
+  const dot = (px, py, r, fill) => {
+    ellipse(ctx, mx + px * k, my + py * k, r, r);
+    inked(ctx, fill, 1.5);
+  };
+  for (const g of world.goals) if (!g.taken) dot(g.x, g.y, 3, PAL.gold);
+  for (const p of world.powerups) if (!p.taken) dot(p.x, p.y, 2.6, PAL.blue);
+  for (const ch of world.chasers) {
+    ctx.fillStyle = isHunting(ch) ? 'rgba(229, 72, 47, 0.45)' : 'rgba(255, 244, 200, 0.6)';
+    ctx.beginPath();
+    ctx.moveTo(mx + ch.x * k, my + ch.y * k);
+    ctx.arc(mx + ch.x * k, my + ch.y * k, ch.params.sight * k, ch.facing - 0.7, ch.facing + 0.7);
+    ctx.closePath();
+    ctx.fill();
+    dot(ch.x, ch.y, 4, ch.kind === 'cook' ? '#9b6bb0' : PAL.alert);
+  }
+  dot(world.turkey.x, world.turkey.y, 4.2, world.turkey.hidden ? PAL.blue : PAL.cream);
+  const halfW = (grid.cols * 16) / CAMERA_ZOOM;
+  const halfH = (grid.rows * 16) / CAMERA_ZOOM;
+  ctx.strokeStyle = 'rgba(42, 23, 13, 0.75)';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([4, 3]);
+  ctx.strokeRect(mx + (world.camera.x - halfW) * k, my + (world.camera.y - halfH) * k, halfW * 2 * k, halfH * 2 * k);
+  ctx.setLineDash([]);
   const session = world.session;
-  text(ctx, 'THIS RUN', x + 14, y + 24, { size: 14, weight: 900, face: 'display', color: PAL.cranberry });
-  const total = world.corn.length;
-  const eaten = world.corn.filter((k) => k.taken).length;
+  const eaten = world.corn.filter((c) => c.taken).length;
   const rows = [
-    ['Near misses', session.totals.nearMisses],
-    ['Knives hopped', session.totals.hopKnives],
-    ['Corn eaten', `${eaten}/${total}`],
-    ['Times spotted', s.spotted],
-    ['Best combo', `x${Math.max(world.combo.best, session.totals.bestCombo)}`],
+    ['NEAR MISSES', session.totals.nearMisses],
+    ['KNIVES HOPPED', session.totals.hopKnives],
+    ['CORN', `${eaten}/${world.corn.length}`],
+    ['SPOTTED', world.stats.spotted],
   ];
+  const sx = mx + grid.cols * s + 12;
   rows.forEach(([label, value], i) => {
-    const ry = y + 50 + i * 22;
-    text(ctx, label, x + 14, ry, { size: 13, weight: 700, color: '#5a3a1a' });
-    text(ctx, String(value), x + w - 14, ry, { size: 14, weight: 900, color: INK, align: 'right' });
+    const ry = y + 46 + i * 30;
+    text(ctx, label, sx, ry, { size: 9.5, weight: 900, color: '#8a6a3a' });
+    text(ctx, String(value), sx, ry + 17, { size: 17, weight: 900, color: INK });
   });
-  text(ctx, `Farm seed #${session.seed}`, x + 14, y + h - 12, { size: 11, weight: 800, color: '#9a8058' });
+  text(ctx, `Farm seed #${session.seed}`, x + 14, y + h - 10, { size: 11, weight: 800, color: '#9a8058' });
 }
 
 /** The keys along the bottom edge. */

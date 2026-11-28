@@ -59,6 +59,7 @@ export function createWorld(stage, session) {
     tomLineT: 0,
     tomLineCd: 0,
     sneakCd: 0,
+    camera: { x: 0, y: 0 },
   };
   world.ovens = stage.ovens.map((def, i) => createOven(def, i, streamFor(session.seed, `oven-${stage.id}-${i}`)));
   world.corn = scatterCorn(grid, stage, streamFor(session.seed, `corn-${stage.id}`));
@@ -140,7 +141,52 @@ export function createWorld(stage, session) {
   }
   world.objectives = () => objectiveProgress(world);
   world.tomSays(TOM_LINES.start, true);
+  snapCamera(world);
   return world;
+}
+
+/** How much the field is magnified on screen; the camera keeps Tom (and a hunter close behind him) in view. */
+export const CAMERA_ZOOM = 1.28;
+
+/** Where the camera wants to centre: on Tom, leaning toward the nearest chaser who is hunting him. */
+function cameraTarget(world) {
+  const t = world.turkey;
+  let fx = t.x;
+  let fy = t.y - 20;
+  let best = Infinity;
+  for (const ch of world.chasers) {
+    const d = Math.hypot(ch.x - t.x, ch.y - t.y);
+    if (isHunting(ch) && d < best && d < 420) {
+      best = d;
+      fx = t.x + (ch.x - t.x) * 0.38;
+      fy = t.y - 20 + (ch.y - t.y) * 0.38;
+    }
+  }
+  const halfW = world.grid.cols * 16 / CAMERA_ZOOM;
+  const halfH = world.grid.rows * 16 / CAMERA_ZOOM;
+  return {
+    x: Math.max(halfW, Math.min(world.grid.cols * 32 - halfW, fx)),
+    y: Math.max(halfH, Math.min(world.grid.rows * 32 - halfH, fy)),
+  };
+}
+
+export function snapCamera(world) {
+  world.camera = cameraTarget(world);
+}
+
+function followCamera(world, dt) {
+  const target = cameraTarget(world);
+  const k = Math.min(1, 5 * dt);
+  world.camera.x += (target.x - world.camera.x) * k;
+  world.camera.y += (target.y - world.camera.y) * k;
+}
+
+/** A point on the field's screen area (0..960, 0..704) as a world point, through the camera. */
+export function screenToWorld(world, sx, sy) {
+  return {
+    x: world.camera.x + (sx - world.grid.cols * 16) / CAMERA_ZOOM,
+    y: world.camera.y + (sy - world.grid.rows * 16) / CAMERA_ZOOM,
+  };
 }
 
 export const isExitTile = (world, x, y) => tileAtPoint(world.grid, x, y) === T.EXIT;
@@ -239,6 +285,7 @@ export function stepWorld(world, intent) {
 
   ambientParticles(world, dt);
   updateParticles(world, dt);
+  followCamera(world, dt);
   return world.events;
 }
 

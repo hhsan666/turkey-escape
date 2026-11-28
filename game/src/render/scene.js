@@ -252,22 +252,64 @@ function drawWall(ctx, name, theme, grid, c, r, x, y) {
     ctx.strokeRect(x, top, TILE, TILE + WALL_H);
     return;
   }
-  // kitchen: enamel counter top, wooden cabinet front with a drawer
-  ctx.fillStyle = theme.wallFront;
+  // kitchen: butcher-block counter tops over sage-green cabinets with brass pulls, joined into runs, a few
+  // Thanksgiving things set out on them (a pumpkin pie, a stock pot, cranberry sauce, a bowl of potatoes)
+  const wallAt = (dc, dr) => isWallLike(tileAt(grid, c + dc, r + dr));
+  ctx.fillStyle = '#6f8a4c';
   ctx.fillRect(x, top, TILE, TILE + WALL_H);
-  ctx.fillStyle = theme.wallTop;
-  ctx.fillRect(x, top, TILE, TILE - 4);
-  ctx.fillStyle = 'rgba(80, 110, 140, 0.18)';
-  ctx.fillRect(x, top + TILE - 10, TILE, 6);
-  if (!isWallLike(below)) {
-    roundRect(ctx, x + 4, y + TILE - WALL_H + 2, TILE - 8, WALL_H - 6, 3);
-    inked(ctx, '#956039', 1.5);
-    ellipse(ctx, x + TILE / 2, y + TILE - WALL_H / 2 - 1, 2.4, 2.4);
-    inked(ctx, PAL.mustard, 1.2);
+  ctx.fillStyle = '#d39a5b';
+  ctx.fillRect(x, top, TILE, TILE - 2);
+  ctx.strokeStyle = 'rgba(120, 70, 30, 0.35)';
+  ctx.lineWidth = 1;
+  for (let gy = top + 6; gy < top + TILE - 4; gy += 7) {
+    ctx.beginPath();
+    ctx.moveTo(x, gy + ((c * 3) % 4));
+    ctx.lineTo(x + TILE, gy + ((c * 3) % 4));
+    ctx.stroke();
+  }
+  if (!wallAt(0, 1)) {
+    ctx.fillStyle = '#c9ced4';
+    ctx.fillRect(x, top + TILE - 3, TILE, 3);
+    roundRect(ctx, x + 3, y + TILE - WALL_H + 3, TILE - 6, WALL_H - 7, 3);
+    inked(ctx, '#86a45f', 1.5);
+    roundRect(ctx, x + TILE / 2 - 5, y + TILE - WALL_H / 2 - 2, 10, 3, 1.5);
+    inked(ctx, PAL.mustard, 1);
   }
   ctx.strokeStyle = INK;
-  ctx.lineWidth = 2;
-  ctx.strokeRect(x, top, TILE, TILE + WALL_H);
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  if (!wallAt(0, -1)) { ctx.moveTo(x, top); ctx.lineTo(x + TILE, top); }
+  if (!wallAt(-1, 0)) { ctx.moveTo(x, top); ctx.lineTo(x, y + TILE); }
+  if (!wallAt(1, 0)) { ctx.moveTo(x + TILE, top); ctx.lineTo(x + TILE, y + TILE); }
+  if (!wallAt(0, 1)) { ctx.moveTo(x, y + TILE); ctx.lineTo(x + TILE, y + TILE); ctx.moveTo(x, top + TILE - 2); ctx.lineTo(x + TILE, top + TILE - 2); }
+  ctx.stroke();
+  const pick = (c * 7 + r * 13) % 11;
+  if (border && (r === 0 || r === grid.rows - 1)) return;
+  const px = x + TILE / 2;
+  const py = top + TILE / 2 - 2;
+  if (pick === 1) {
+    ellipse(ctx, px, py + 2, 12, 7);
+    inked(ctx, '#c97a2e', 2);
+    ellipse(ctx, px, py, 10, 5.5);
+    inked(ctx, '#e8892b', 1.5);
+  } else if (pick === 4) {
+    roundRect(ctx, px - 9, py - 8, 18, 14, 3);
+    inked(ctx, '#5b6470', 2);
+    ellipse(ctx, px, py - 8, 9, 3);
+    inked(ctx, '#7c8692', 1.5);
+  } else if (pick === 7) {
+    roundRect(ctx, px - 5, py - 9, 10, 13, 2);
+    inked(ctx, PAL.cranberry, 1.8);
+    ctx.fillStyle = '#efe6cf';
+    ctx.fillRect(px - 4, py - 6, 8, 3);
+  } else if (pick === 9) {
+    ellipse(ctx, px, py + 1, 11, 6);
+    inked(ctx, '#e8e2d2', 2);
+    for (const [ox, oy] of [[-4, -1], [2, -2], [5, 1], [-1, 2]]) {
+      ellipse(ctx, px + ox, py + oy, 3, 2.4);
+      inked(ctx, '#c99a5c', 1);
+    }
+  }
 }
 
 function drawLow(ctx, name, theme, grid, c, r, x, y) {

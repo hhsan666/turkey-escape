@@ -4,6 +4,7 @@
 
 import { FIELD, VIEW } from '../core/config.js';
 import { isHunting } from '../world/farmer.js';
+import { CAMERA_ZOOM } from '../world/world.js';
 import { drawChaser, drawTurkey } from './characters.js';
 import { drawFlames, drawFlash, drawKnives, drawParticles, drawPopups } from './effects.js';
 import { drawControlsBar, drawSidebar, drawTopBar } from './hud.js';
@@ -33,10 +34,15 @@ export function drawPlayFrame(ctx, view, world, t) {
   const shake = world.shake;
   const sx = shake > 0 ? Math.sin(world.time * 97) * shake * 0.6 : 0;
   const sy = shake > 0 ? Math.cos(world.time * 83) * shake * 0.6 : 0;
-  ctx.translate(FIELD.x + sx, FIELD.y + sy);
+  ctx.translate(FIELD.x, FIELD.y);
   ctx.beginPath();
-  ctx.rect(-8, -8, FIELD.width + 16, FIELD.height + 16);
+  ctx.rect(0, 0, FIELD.width, FIELD.height);
   ctx.clip();
+  ctx.fillStyle = '#2a170d';
+  ctx.fillRect(0, 0, FIELD.width, FIELD.height);
+  ctx.translate(FIELD.width / 2 + sx, FIELD.height / 2 + sy);
+  ctx.scale(CAMERA_ZOOM, CAMERA_ZOOM);
+  ctx.translate(-world.camera.x, -world.camera.y);
   ctx.drawImage(view.canvas, 0, 0);
 
   for (const s of world.slicks) drawSlick(ctx, s);

@@ -2,10 +2,10 @@
 // and hands keyboard and mouse to the screens. ?seed=N picks the farm's seed; ?shot=<name> instead stages one of
 // the screenshot scenes (see shots.js) and draws it once, for the maker's screenshot tool.
 
+import { createApp } from './game/app.js';
+import { createInput } from './core/input.js';
 import { createSound } from './audio/sound.js';
 import { STEP, VIEW } from './core/config.js';
-import { createInput } from './core/input.js';
-import { createApp } from './game/app.js';
 import { stageShot } from './shots.js';
 
 const canvas = document.getElementById('game');
@@ -38,6 +38,7 @@ if (shot) {
   const app = createApp({ makeCanvas, sound: quiet, baseSeed: seed, record: { best: 0, badges: [], runs: 0, escapes: 0 }, persist: false });
   const overrides = {};
   for (const key of ['seed', 'step', 'stage']) if (params.has(`shot_${key}`)) overrides[key] = Number(params.get(`shot_${key}`));
+  if (params.has('shot_spec')) Object.assign(overrides, JSON.parse(params.get('shot_spec')));
   stageShot(shot, app, seed, overrides);
   app.render(ctx, null);
   document.body.dataset.shot = 'ready';

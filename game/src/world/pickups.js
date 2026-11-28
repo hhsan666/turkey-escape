@@ -43,7 +43,7 @@ export function updatePickups(world) {
   for (const goal of world.goals) {
     if (goal.taken || !near(goal, t, 22)) continue;
     goal.taken = true;
-    pushCombo(world, SCORE.golden, goal.kind === 'dial' ? 'OVEN OFF!' : goal.kind === 'key' ? 'GOT THE KEY!' : 'OBJECTIVE!', goal.x, goal.y - 34, 'gold');
+    pushCombo(world, SCORE.golden, goal.kind === 'dial' ? 'OVEN OFF!' : goal.kind === 'key' ? 'GOT THE KEY!' : 'OBJECTIVE!', goal.x, goal.y - 96, 'gold');
     world.spawnParticles('star', goal.x, goal.y, 12);
     world.events.push({ type: 'goal', kind: goal.kind });
     world.tomSays(TOM_LINES.goal);
@@ -56,11 +56,11 @@ export function updatePickups(world) {
     if (power.kind === 'pie') {
       world.session.lives = Math.min(TURKEY.maxLives, world.session.lives + 1);
       world.popups = world.popups.filter((q) => !q.big);
-      world.popups.push({ text: '+1 LIFE!', x: power.x, y: power.y - 30, t: 0, life: 1.3, big: true, tone: 'gold' });
+      world.popups.push({ text: '+1 LIFE!', x: power.x, y: power.y - 90, t: 0, life: 1.3, big: true, tone: 'gold' });
     } else {
       addItem(world, power.kind);
       world.popups = world.popups.filter((q) => !q.big);
-      world.popups.push({ text: POWERUPS[power.kind].name.toUpperCase(), x: power.x, y: power.y - 30, t: 0, life: 1.3, big: true, tone: 'blue' });
+      world.popups.push({ text: POWERUPS[power.kind].name.toUpperCase(), x: power.x, y: power.y - 90, t: 0, life: 1.3, big: true, tone: 'blue' });
     }
     world.spawnParticles('star', power.x, power.y, 8);
     world.events.push({ type: 'powerup', kind: power.kind });

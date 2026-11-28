@@ -20,6 +20,11 @@ const SCENES = [
 // extra args: scene names, or name:seed:stage:step to try a candidate moment (saved as try-<name>-<seed>-<step>.jpg)
 const wanted = process.argv.slice(3);
 for (const arg of wanted) {
+  if (arg.startsWith('spec=')) {
+    const [name, json] = arg.slice(5).split('@');
+    SCENES.push([`try-${name}.jpg`, `cover&shot_spec=${encodeURIComponent(json)}`]);
+    continue;
+  }
   const [scene, seed, stage, step] = arg.split(':');
   if (seed) SCENES.push([`try-${scene}-${seed}-${stage}-${step}.jpg`, `${scene}&shot_seed=${seed}&shot_stage=${stage}&shot_step=${step}`]);
 }
@@ -45,7 +50,7 @@ page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('request', (r) => { if (!r.url().startsWith(`http://127.0.0.1:${port}/`)) errors.push(`external request: ${r.url()}`); });
 mkdirSync(outDir, { recursive: true });
 for (const [file, scene] of SCENES) {
-  if (wanted.length && !wanted.includes(scene) && !scene.includes('shot_seed=')) continue;
+  if (wanted.length && !wanted.includes(scene) && !scene.includes('shot_seed=') && !scene.includes('shot_spec=')) continue;
   const t0 = Date.now();
   await page.goto(`http://127.0.0.1:${port}/index.html?shot=${scene}`);
   await page.waitForSelector('body[data-shot="ready"]', { timeout: 60000 });
