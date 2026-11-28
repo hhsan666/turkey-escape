@@ -371,6 +371,8 @@ export function updateChaser(ch, world, dt) {
         setState(ch, CHASER.WINDUP);
       } else if (ch.sees && ch.params.throwEvery > 0 && ch.throwCd <= 0 && dist > FARMER.throwMin && dist < FARMER.throwMax) {
         setState(ch, CHASER.AIM);
+        ch.aimX = t.x;
+        ch.aimY = t.y;
         say(ch, world, 'aim', true);
         world.events.push({ type: 'aim', who: ch.kind });
       } else if (world.rng.chance(dt * 0.25)) say(ch, world, 'chase');

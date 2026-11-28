@@ -55,9 +55,11 @@ export function updatePickups(world) {
     world.addScore(SCORE.powerup);
     if (power.kind === 'pie') {
       world.session.lives = Math.min(TURKEY.maxLives, world.session.lives + 1);
+      world.popups = world.popups.filter((q) => !q.big);
       world.popups.push({ text: '+1 LIFE!', x: power.x, y: power.y - 30, t: 0, life: 1.3, big: true, tone: 'gold' });
     } else {
       addItem(world, power.kind);
+      world.popups = world.popups.filter((q) => !q.big);
       world.popups.push({ text: POWERUPS[power.kind].name.toUpperCase(), x: power.x, y: power.y - 30, t: 0, life: 1.3, big: true, tone: 'blue' });
     }
     world.spawnParticles('star', power.x, power.y, 8);

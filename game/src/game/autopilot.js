@@ -3,12 +3,26 @@
 // away from a close Clem and hop his grab. The title screen's demo, the screenshot scenes and the dev checks use it.
 
 import { TILE } from '../core/config.js';
-import { findPath, tileCenter, toTile } from '../core/grid.js';
+import { findPath, hideTilesNear, tileCenter, toTile } from '../core/grid.js';
 import { CHASER, isHunting } from '../world/farmer.js';
 import { flameRect } from '../world/hazards.js';
 
 export function createAutopilot(options = {}) {
-  return { path: null, pathT: 0, goalKey: '', hopCd: 0, options };
+  return { path: null, pathT: 0, goalKey: '', hopCd: 0, hideSpot: null, hideT: 0, options };
+}
+
+/** When a chaser is onto Tom, the nearest hiding tile closer to Tom than to any chaser, if one is near. */
+function hidingSpotFor(world) {
+  const t = world.turkey;
+  let best = null;
+  for (const spot of hideTilesNear(world.grid, t.x, t.y, 5)) {
+    const p = tileCenter(spot.c, spot.r);
+    const mine = Math.hypot(p.x - t.x, p.y - t.y);
+    if (world.chasers.some((ch) => Math.hypot(p.x - ch.x, p.y - ch.y) < mine + 40)) continue;
+    best = p;
+    break;
+  }
+  return best;
 }
 
 function nearestOf(list, x, y) {
@@ -36,16 +50,33 @@ export function autopilotIntent(ap, world) {
   ap.hopCd -= world.dt;
 
   let target = null;
-  const goals = world.goals.filter((g) => !g.taken);
-  if (goals.length > 0) target = nearestOf(goals, t.x, t.y).item;
-  else if (world.exitOpen) {
-    const exit = world.grid.exits[0];
-    target = tileCenter(exit.c, exit.r);
+  if (ap.options.hideWhenChased) {
+    const alarmed = world.chasers.some((ch) => isHunting(ch) || ch.state === CHASER.SEARCH || ch.state === CHASER.SUSPICIOUS);
+    if (alarmed && !ap.hideSpot) ap.hideSpot = hidingSpotFor(world);
+    if (!alarmed) {
+      ap.hideSpot = null;
+      ap.hideT = 0;
+    }
+    if (ap.hideSpot) {
+      ap.hideT += world.dt;
+      if (ap.hideT > 9) ap.hideSpot = null;
+      else if (t.inHide && Math.hypot(ap.hideSpot.x - t.x, ap.hideSpot.y - t.y) < 12) return intent;
+      else target = ap.hideSpot;
+    }
   }
-  const power = nearestOf(world.powerups.filter((p) => !p.taken), t.x, t.y);
-  if (power && power.d < 150 && !ap.options.ignorePowerups) target = power.item;
-  const corn = nearestOf(world.corn.filter((k) => !k.taken), t.x, t.y);
-  if (corn && corn.d < 70) target = corn.item;
+  const goals = world.goals.filter((g) => !g.taken);
+  if (!target && ap.options.target) target = ap.options.target;
+  if (!target) {
+    if (goals.length > 0) target = nearestOf(goals, t.x, t.y).item;
+    else if (world.exitOpen) {
+      const exit = world.grid.exits[0];
+      target = tileCenter(exit.c, exit.r);
+    }
+    const power = nearestOf(world.powerups.filter((p) => !p.taken), t.x, t.y);
+    if (power && power.d < 150 && !ap.options.ignorePowerups) target = power.item;
+    const corn = nearestOf(world.corn.filter((k) => !k.taken), t.x, t.y);
+    if (corn && corn.d < 70) target = corn.item;
+  }
   if (!target) return intent;
 
   const key = `${toTile(target.x)},${toTile(target.y)}`;

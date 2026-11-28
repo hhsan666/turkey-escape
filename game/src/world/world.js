@@ -82,11 +82,11 @@ export function createWorld(stage, session) {
     if (kind === 'hop') {
       world.stats.hopKnives += 1;
       session.totals.hopKnives += 1;
-      pushCombo(world, SCORE.hopKnife, 'HOPPED IT!', x, y, 'gold');
+      pushCombo(world, SCORE.hopKnife, 'HOPPED IT!', x, y - 70, 'gold');
     } else {
       world.stats.nearMisses += 1;
       session.totals.nearMisses += 1;
-      pushCombo(world, SCORE.nearMiss, kind === 'flame' ? 'TOO HOT!' : 'NEAR MISS!', x, y, kind === 'flame' ? 'fire' : 'gold');
+      pushCombo(world, SCORE.nearMiss, kind === 'flame' ? 'TOO HOT!' : 'NEAR MISS!', x, y - 70, kind === 'flame' ? 'fire' : 'gold');
     }
     world.tomSays(TOM_LINES.nearMiss);
     world.events.push({ type: 'nearMiss', kind });
@@ -108,7 +108,8 @@ export function createWorld(stage, session) {
     world.shake = 9;
     world.flash = 0.35;
     world.flashTone = kind === 'flame' ? 'fire' : 'red';
-    world.popups.push({ text: kind === 'flame' ? 'SINGED!' : 'NICKED!', x: t.x, y: t.y - 40, t: 0, life: 1.2, big: true, tone: 'bad' });
+    world.popups = world.popups.filter((q) => !q.big);
+    world.popups.push({ text: kind === 'flame' ? 'SINGED!' : 'NICKED!', x: t.x, y: t.y - 84, t: 0, life: 1.2, big: true, tone: 'bad' });
     world.tomSays(TOM_LINES.hit, true);
     world.events.push({ type: 'hit', kind });
     if (session.lives <= 0) endInCapture();
@@ -124,6 +125,7 @@ export function createWorld(stage, session) {
     world.flash = 0.5;
     world.flashTone = 'red';
     world.spawnParticles('feather', world.turkey.x, world.turkey.y - 12, 20);
+    world.popups = world.popups.filter((q) => !q.big);
     world.popups.push({ text: 'CAUGHT!', x: world.turkey.x, y: world.turkey.y - 44, t: 0, life: 1.4, big: true, tone: 'bad' });
     world.events.push({ type: 'caught', who: ch.kind });
     if (session.lives <= 0) endInCapture();
@@ -250,7 +252,7 @@ function sneakPast(world) {
       world.sneakCd = 4;
       world.stats.sneaks += 1;
       world.session.totals.sneaks += 1;
-      pushCombo(world, 150, 'SO CLOSE!', t.x, t.y - 36, 'blue');
+      pushCombo(world, 150, 'SO CLOSE!', t.x, t.y - 96, 'blue');
       world.events.push({ type: 'sneak' });
       return;
     }

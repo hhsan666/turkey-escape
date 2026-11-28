@@ -17,6 +17,7 @@ export function pushCombo(world, points, label, x, y, tone = 'gold') {
   combo.pushes += 1;
   const gained = points * combo.mult;
   world.addScore(gained);
+  world.popups = world.popups.filter((p) => !p.big);
   world.popups.push({ text: label, sub: `+${gained}`, mult: combo.mult, x, y, t: 0, life: 1.5, big: true, tone });
   world.events.push({ type: 'combo', mult: combo.mult });
   return gained;
