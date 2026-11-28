@@ -19,15 +19,21 @@ const makeCanvas = (w, h) => {
   return c;
 };
 
+const params = new URLSearchParams(window.location.search);
+/** Backing-store pixels per game pixel: sharp on large and high-density screens (a shot draws at exactly 1). */
+let pixelScale = 1;
+
 function fitToWindow() {
   const scale = Math.min(window.innerWidth / VIEW.width, window.innerHeight / VIEW.height);
   canvas.style.width = `${Math.floor(VIEW.width * scale)}px`;
   canvas.style.height = `${Math.floor(VIEW.height * scale)}px`;
+  pixelScale = params.has('shot') ? 1 : Math.max(1, Math.min(2, scale * (window.devicePixelRatio || 1)));
+  canvas.width = Math.round(VIEW.width * pixelScale);
+  canvas.height = Math.round(VIEW.height * pixelScale);
 }
 window.addEventListener('resize', fitToWindow);
 fitToWindow();
 
-const params = new URLSearchParams(window.location.search);
 const today = new Date();
 const seed = params.has('seed') && Number.isFinite(Number(params.get('seed'))) ? Number(params.get('seed')) : (today.getMonth() + 1) * 100 + today.getDate();
 const shot = params.get('shot');
@@ -61,6 +67,7 @@ if (shot) {
         stepped = true;
       }
     }
+    ctx.setTransform(pixelScale, 0, 0, pixelScale, 0, 0);
     app.render(ctx, input.mouse);
     if (app.screen !== lastScreen) {
       lastScreen = app.screen;
