@@ -13,6 +13,8 @@ import { drawAimLine, drawChaserSpeech, drawIntentRoute, drawIntentTag, drawSpot
 import { paintBackdrop, drawTallRow } from './scene.js';
 
 const ACTOR_SCALE = 1.3;
+/** Tom is drawn a little larger than the farmers' scale so the hero reads first; his body for collisions is unchanged. */
+const TOM_SCALE = 1.5;
 
 /** A per-stage cache of the painted floor. */
 export function createStageView(world, makeCanvas) {
@@ -55,7 +57,7 @@ export function drawPlayFrame(ctx, view, world, t) {
 
   const actors = [];
   const tk = world.turkey;
-  if (world.turkeyActive || world.result === 'clear') actors.push({ y: tk.y, draw: () => drawTurkey(ctx, tk.x, tk.y, ACTOR_SCALE, { face: tk.face, walk: tk.walkPhase, height: tk.height, mood: turkeyMood(world), hidden: tk.hidden && tk.cloakT <= 0, alpha: tk.invuln > 0 && Math.sin(t * 30) > 0 ? 0.45 : tk.cloakT > 0 ? 0.6 : 1, boost: tk.boostT > 0, cloak: tk.cloakT > 0, flap: tk.hopping ? 1 : 0 }) });
+  if (world.turkeyActive || world.result === 'clear') actors.push({ y: tk.y, draw: () => drawTurkey(ctx, tk.x, tk.y, TOM_SCALE, { face: tk.face, walk: tk.walkPhase, height: tk.height, mood: turkeyMood(world), hidden: tk.hidden && tk.cloakT <= 0, alpha: tk.invuln > 0 && Math.sin(t * 30) > 0 ? 0.45 : tk.cloakT > 0 ? 0.6 : 1, boost: tk.boostT > 0, cloak: tk.cloakT > 0, flap: tk.hopping ? 1 : 0 }) });
   for (const ch of world.chasers) actors.push({ y: ch.y, draw: () => drawChaser(ctx, ch, ACTOR_SCALE, t) });
   actors.sort((a, b) => a.y - b.y);
   let next = 0;
