@@ -156,6 +156,7 @@ export function drawTallRow(ctx, world, r, t) {
     else if (tile === T.HIDE) drawHide(ctx, stage.theme, theme, grid, c, r, x, y, t);
     else if (tile === T.EXIT) drawExit(ctx, world, theme, c, r, x, y, t);
   }
+  for (const sign of stage.signs ?? []) if (sign.r === r) drawSignpost(ctx, sign);
   for (const oven of world.ovens) if (oven.r + 1 === r) drawOven(ctx, oven, t);
   for (const rack of world.racks) if (rack.r === r) drawRack(ctx, rack, t);
 }
@@ -552,6 +553,22 @@ function drawExit(ctx, world, theme, c, r, x, y, t) {
     ctx.closePath();
     inked(ctx, PAL.gold, 2.5);
   }
+  ctx.restore();
+}
+
+/** A hand-painted wooden signpost with a two-line tip, planted on the stage for first-time players. */
+function drawSignpost(ctx, sign) {
+  const x = sign.c * TILE + TILE / 2;
+  const y = sign.r * TILE + TILE - 4;
+  roundRect(ctx, x - 3, y - 34, 6, 34, 2);
+  inked(ctx, '#7d5128', 2);
+  ctx.save();
+  ctx.translate(x, y - 46);
+  ctx.rotate(-0.04);
+  roundRect(ctx, -46, -16, 92, 32, 4);
+  inked(ctx, '#c99a5c', 2.5);
+  text(ctx, sign.lines[0], 0, -4, { size: 10.5, weight: 900, color: INK, align: 'center', baseline: 'middle' });
+  text(ctx, sign.lines[1], 0, 8, { size: 10.5, weight: 900, color: PAL.cranberry, align: 'center', baseline: 'middle' });
   ctx.restore();
 }
 

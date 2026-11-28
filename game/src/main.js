@@ -2,9 +2,9 @@
 // and hands keyboard and mouse to the screens. ?seed=N picks the farm's seed; ?shot=<name> instead stages one of
 // the screenshot scenes (see shots.js) and draws it once, for the maker's screenshot tool.
 
+import { createSound } from './audio/sound.js';
 import { createApp } from './game/app.js';
 import { createInput } from './core/input.js';
-import { createSound } from './audio/sound.js';
 import { STEP, VIEW } from './core/config.js';
 import { stageShot } from './shots.js';
 

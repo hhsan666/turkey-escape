@@ -181,6 +181,15 @@ export function drawPopups(ctx, world) {
 export function drawFlash(ctx, world, w, h) {
   if (world.flash <= 0) return;
   const a = Math.min(0.45, world.flash);
+  if (world.flashTone === 'warn') {
+    // spotted: an amber glow pulsing in from the edges of the field
+    const g = ctx.createRadialGradient(w * 0.375, h / 2, h * 0.25, w * 0.375, h / 2, w * 0.62);
+    g.addColorStop(0, 'rgba(255, 190, 40, 0)');
+    g.addColorStop(1, `rgba(255, 150, 20, ${a * 1.6})`);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    return;
+  }
   ctx.fillStyle = world.flashTone === 'fire' ? `rgba(255, 140, 40, ${a})` : `rgba(220, 40, 30, ${a})`;
   ctx.fillRect(0, 0, w, h);
 }

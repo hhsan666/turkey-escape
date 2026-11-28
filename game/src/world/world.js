@@ -255,6 +255,12 @@ export function stepWorld(world, intent) {
   }
 
   for (const ch of world.chasers) updateChaser(ch, world, dt);
+  if (world.events.some((e) => e.type === 'spotted')) {
+    world.flash = Math.max(world.flash, 0.3);
+    world.flashTone = 'warn';
+    world.popups = world.popups.filter((q) => !q.big);
+    world.popups.push({ text: 'SPOTTED!', x: world.turkey.x, y: world.turkey.y - 96, t: 0, life: 1.1, big: true, tone: 'bad' });
+  }
   updateOvens(world, dt);
   updateRacks(world, dt);
   updateKnives(world, dt);

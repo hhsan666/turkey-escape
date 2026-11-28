@@ -12,6 +12,11 @@ export const STAGES = [
     theme: 'farmyard',
     blurb: 'Clem has sharpened the carving knife. Peck up the golden cobs and slip into the barn.',
     tip: 'Stand still in hay or corn stalks to hide. Clem only sees what is inside his cone.',
+    signs: [
+      { c: 6, r: 17, lines: ['SPACE: HOP', 'OVER FENCES'] },
+      { c: 19, r: 9, lines: ['HIDE IN HAY:', 'STAND STILL'] },
+      { c: 16, r: 3, lines: ['OVEN GLOWS,', 'THEN BLASTS!'] },
+    ],
     map: [
       '#############EE###############',
       '#hh..........,,..........hhh.#',

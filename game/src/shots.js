@@ -11,7 +11,7 @@ import { createAutopilot, autopilotIntent } from './game/autopilot.js';
 import { SCREEN } from './game/app.js';
 import { CHASER, isHunting } from './world/farmer.js';
 import { STAGES } from './world/stages.js';
-import { snapCamera, stepWorld } from './world/world.js';
+import { CAMERA_ZOOM, snapCamera, stepWorld } from './world/world.js';
 
 /** How lively a moment is, for the scene being staged. */
 export function dramaScore(world, scene) {
@@ -40,8 +40,8 @@ export function dramaScore(world, scene) {
     else if (world.knives.some((k) => !k.stuck && Math.hypot(k.x - t.x, k.y - t.y) < 150)) score += 1.5;
     const blasting = world.ovens.filter((o) => o.phase === 'blast' && o.t > 0.25 && o.t < 0.9);
     if (blasting.length > 0) score += 4;
-    const halfW = (world.grid.cols * 16) / 1.28;
-    const halfH = (world.grid.rows * 16) / 1.28;
+    const halfW = (world.grid.cols * 16) / CAMERA_ZOOM;
+    const halfH = (world.grid.rows * 16) / CAMERA_ZOOM;
     if (blasting.some((o) => Math.abs(o.x - world.camera.x) < halfW - 40 && o.y - 40 > world.camera.y - halfH && o.y < world.camera.y + halfH)) score += 3;
     if (blasting.some((o) => Math.hypot(o.x - t.x, o.y - t.y) < 330)) score += 2;
     if (world.ovens.every((o) => o.off)) score -= 6;
@@ -51,6 +51,10 @@ export function dramaScore(world, scene) {
     if (world.session.lives >= 2) score += 1;
     if (t.hidden) score -= 4;
     if (world.chasers.length > 1 && isHunting(world.chasers[1])) score += 1;
+    const inView = (x, y, pad = 30) => Math.abs(x - world.camera.x) < halfW - pad && Math.abs(y - world.camera.y) < halfH - pad;
+    if (world.chasers.every((ch) => inView(ch.x, ch.y - 40))) score += 2;
+    if (inView(clem.x, clem.y - 60) && inView(t.x, t.y - 30)) score += 2;
+    if (world.knives.some((k) => !k.stuck && inView(k.x, k.y))) score += 1;
   } else if (scene === 'hide') {
     if (t.hidden && t.inHide) score += 5;
     else score -= 6;
@@ -60,8 +64,8 @@ export function dramaScore(world, scene) {
     if (clem.lineT > 0.5) score += 2;
     if (world.popups.some((p) => p.big && p.text === 'SO CLOSE!' && p.t < 0.8)) score += 3;
     if (world.popups.some((p) => p.big && Math.abs(p.x - clem.x) < p.text.length * 9 + 20 && p.y > clem.y - 150 && p.y < clem.y)) score -= 4;
-    const halfW = (world.grid.cols * 16) / 1.28;
-    const halfH = (world.grid.rows * 16) / 1.28;
+    const halfW = (world.grid.cols * 16) / CAMERA_ZOOM;
+    const halfH = (world.grid.rows * 16) / CAMERA_ZOOM;
     if (world.ovens.some((o) => o.phase === 'blast' && o.t > 0.2 && Math.abs(o.x - world.camera.x) < halfW - 40 && o.y - 40 > world.camera.y - halfH)) score += 4;
     if (world.session.lives >= 2) score += 1;
     if (world.session.score > 0) score += 1;
