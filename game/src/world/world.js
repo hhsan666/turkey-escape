@@ -227,7 +227,7 @@ export function stepWorld(world, intent) {
     world.clock = Math.max(0, world.clock - dt);
     if (world.clock <= 0) {
       world.enraged = true;
-      world.rage = rageFor(session, true);
+      world.rage = rageFor(world.session, true);
       world.events.push({ type: 'enraged' });
       for (const ch of world.chasers) {
         ch.line = world.rng.pick((ch.kind === 'cook' ? HATTIE_LINES : CLEM_LINES).enraged);
