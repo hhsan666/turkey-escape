@@ -160,17 +160,18 @@ export function drawPopups(ctx, world) {
     const tone = TONES[p.tone] ?? TONES.gold;
     ctx.globalAlpha = a;
     if (p.big) {
-      const size = 30 * (0.6 + 0.4 * pop);
-      const y = Math.max(top, p.y - rise);
-      text(ctx, p.text, p.x, y, { size, weight: 900, face: 'display', color: tone.fill, align: 'center', stroke: INK, sw: 7 });
+      const size = 36 * (0.6 + 0.4 * pop);
+      const y = Math.max(top + 22, p.y - rise);
+      text(ctx, p.text, p.x, y, { size, weight: 900, face: 'display', color: tone.fill, align: 'center', stroke: INK, sw: 8 });
       if (p.mult && p.mult > 1) {
+        // the multiplier stamp rides on the label's top-right corner, clear of whoever stands beside it
         ctx.save();
-        ctx.translate(p.x + p.text.length * size * 0.31 + 20, y - 18);
-        ctx.rotate(0.18);
-        text(ctx, `x${p.mult}`, 0, 0, { size: size * 1.25, weight: 900, face: 'display', color: PAL.cranberry, align: 'center', stroke: PAL.cream, sw: 8 });
+        ctx.translate(p.x + p.text.length * size * 0.24, y - size * 0.95);
+        ctx.rotate(0.16);
+        text(ctx, `x${p.mult}`, 0, 0, { size: size * 1.2, weight: 900, face: 'display', color: PAL.cranberry, align: 'center', stroke: PAL.cream, sw: 8 });
         ctx.restore();
       }
-      if (p.sub) text(ctx, p.sub, p.x, y + 20, { size: 17, weight: 900, color: tone.sub, align: 'center', stroke: INK, sw: 5 });
+      if (p.sub) text(ctx, p.sub, p.x, y + 22, { size: 18, weight: 900, color: tone.sub, align: 'center', stroke: INK, sw: 5 });
     } else {
       text(ctx, p.text, p.x, Math.max(top - 20, p.y - rise), { size: 15, weight: 900, color: tone.fill, align: 'center', stroke: INK, sw: 4 });
     }
