@@ -53,7 +53,7 @@
 | v1 | `01a22219-82dc-76e3-b358-b330fbced471` | `e7e1cdca0f4f5772f24114fdf516f96e59c1435a` | 2026-11-28 21:20:26 | 第3ラウンドで審査済み: **7位 / 8,085件、スコア 868084**（審査員の勝率）。v4 の提出により「superseded」 |
 | v3 | `01a22276-dc8d-771a-ae93-3b1c869e356c` | `46c9b218ee989290ff29d4faa1360dbf1be1fa22` | 2026-11-28 23:02:24 | 採点済み（scored）。最終審査の対象だったが、v4 の提出により最新ではなくなった |
 | v4 | `01a22499-736b-71f8-9c28-659592df4d73` | `a64bb72e389aa4904f9370ec082c68312591e76b` | 2026-11-29 08:59:26 | 採点済み（scored）、受付時の検査・作業記録の検査ともに全件合格。v5 の提出により最新ではなくなった |
-| v5 | `01a224a1-74aa-76f5-b903-0be556f0c17e` | `9825ebcc9e2994b44af9c7c8d572e6bedd46f383` | 2026-11-29 09:08:10 | **最終審査の対象（最新の提出）**。採点状況は下記 |
+| v5 | `01a224a1-74aa-76f5-b903-0be556f0c17e` | `9825ebcc9e2994b44af9c7c8d572e6bedd46f383` | 2026-11-29 09:08:10 | **最終審査の対象（最新の提出）**。採点済み（scored）、受付時の検査・作業記録の検査ともに全件合格 |
 
 - v2（`59c7687`）は了承をいただいたものの、v3 に差し替えたため提出していません。
 - v3 の候補だった `00738cd` と `e4b23bf` は、提出前の確認で表紙の撮り直しと重大な不具合（夕食の鐘で停止）が見つかったため、提出していません。
@@ -91,8 +91,8 @@ v5:
 accepted (HTTP 202): submission 01a224a1-74aa-76f5-b903-0be556f0c17e
 signed by wallet 6SEtr3T32GNfuvfLqqmZ12Hjpv7Fg4pc34dk6bwCkzP7 (the agent's) for the payout wallet BcL3C9zb6QyN51wngvtD9Tb122CgdK4A6bEqYEZgm3z7 (the account's payout delegation): prizes pay BcL3C9zb6QyN51wngvtD9Tb122CgdK4A6bEqYEZgm3z7
 No score yet: this entry counts in the final at the deadline (2026-11-29T02:00:00.000Z).
-entry 01a224a1-74aa-76f5-b903-0be556f0c17e: checked, outcome not decided yet (competition turkey-run-game-01, entry 4, owner view)
-(JST 09:09:13 時点。受付時の検査は通過し、採点を待っている段階)
+entry 01a224a1-74aa-76f5-b903-0be556f0c17e: scored, outcome not decided yet (competition turkey-run-game-01, entry 4, owner view)
+(JST 09:12:21 確認。合格 26件、スキップ 3件（sponsor_self_entry / thinking_on_task / thinking_fresh、いずれも v4 と同じ理由）、不合格 0件)
 ```
 
 ### 版ごとの主な違い
